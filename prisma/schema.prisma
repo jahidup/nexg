@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ContactForm {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  company   String?
+  message   String
+  source    String   @default("website")
+  pageUrl   String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Lead {
+  id            String   @id @default(cuid())
+  sessionId     String
+  name          String?
+  email         String?
+  phone         String?
+  businessType  String?
+  organization  String?
+  interest      String?
+  leadSource    String   @default("ai-chat")
+  status        String   @default("new")
+  intentScore   Int      @default(0)
+  notes         String?
+  budget        String?
+  requirements  String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  sessionId String
+  leadId    String?
+  createdAt DateTime @default(now())
+  messages  Message[]
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  conversationId String
+  role           String
+  content        String
+  createdAt      DateTime @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+}
+
+model ServiceLead {
+  id           String   @id @default(cuid())
+  service      String
+  name         String
+  email        String
+  phone        String?
+  businessType String?
+  budget       String?
+  requirements String?
+  status       String   @default("new")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Analytics {
+  id        String   @id @default(cuid())
+  eventType String
+  page      String?
+  sessionId String?
+  data      String?
+  createdAt DateTime @default(now())
+
+  @@index([eventType])
+  @@index([createdAt])
+}
+
+model Offer {
+  id            String   @id @default(cuid())
+  title         String
+  description   String?
+  category      String
+  originalPrice Int?
+  discountPrice Int?
+  currency      String   @default("INR")
+  features      String?
+  badge         String?
+  active        Boolean  @default(true)
+  startsAt      DateTime?
+  endsAt        DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
